@@ -1,2 +1,171 @@
 # JEPA-DNA
-The code for JEPA-DNA implements a genomic foundation model that combines generative pretraining with a joint-embedding predictive objective, enabling the model to learn both local nucleotide patterns and global functional representations from DNA sequences.
+
+JEPA-DNA implements a genomic foundation model that combines generative pretraining with a joint-embedding predictive objective, so the model learns both local nucleotide patterns and broader functional structure from DNA sequences. Benchmarking uses the **GFMBench-API** evaluation library (install separately; see [PYTHONPATH](#pythonpath-required-for-benchmarks) below).
+
+## Quick Start
+
+### Installation
+
+1. Create a virtual environment (choose one option):
+
+   **Option A: Using pip (venv)**
+
+   ```bash
+   python -m venv jepa_dna_env
+   source jepa_dna_env/bin/activate  # On Windows: jepa_dna_env\Scripts\activate
+   ```
+
+   **Option B: Using conda**
+
+   ```bash
+   conda create -n jepa_dna_env python=3.10
+   conda activate jepa_dna_env
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+   The pin set is aligned with [GFMBench-API](https://github.com/NVIDIA/GFMBench-api) `requirements.txt`, with one extra package: **`adabelief-pytorch`** (used by JEPA pretraining).
+
+3. (Optional, GPU users) Check CUDA availability:
+
+   ```bash
+   python -c "import torch; print(torch.cuda.is_available())"
+   ```
+
+4. (Optional, for DNABERT-2 with flash attention):
+
+   ```bash
+   pip install flash-attn --no-build-isolation
+   ```
+
+   The default `requirements.txt` targets workflows that use DNABERT-2 and related stacks. Other encoders may need extra packages—install those separately.
+
+5. (Optional) If you use Hugging Face caches heavily, set cache locations, for example:
+
+   ```bash
+   export HF_HOME=/path/to/hf_home
+   export HF_DATASETS_CACHE=/path/to/hf_datasets_cache
+   ```
+
+### PYTHONPATH (required for benchmarks)
+
+Benchmarks import both this repository and a local **GFMBench-API** checkout. Clone the evaluation library (not installed as a pip package from this README):
+
+```bash
+git clone https://github.com/NVIDIA/GFMBench-api.git
+```
+
+Repository: [https://github.com/NVIDIA/GFMBench-api](https://github.com/NVIDIA/GFMBench-api)
+
+From the JEPA-DNA repository root, point `PYTHONPATH` at both repo roots:
+
+```bash
+cd /path/to/JEPA-DNA
+export PYTHONPATH=/path/to/JEPA-DNA:/path/to/GFMBench-api
+```
+
+Then verify imports:
+
+```bash
+python -c "import jepa_dna; import gfmbench_api"
+```
+
+### Pretraining
+
+The first (and only) argument is **`training_dir`**, a directory you choose for a given run. It plays three roles:
+
+1. **Input:** Before starting, the directory must already contain **`params.json`** with the training configuration (use [`jepa_dna/example_params.json`](jepa_dna/example_params.json) as a template).
+2. **Output — logs:** While training, the pretrainer writes a timestamped log file in this directory, e.g. `training_log_<timestamp>.txt`.
+3. **Output — checkpoints:** Final (and periodic, per `params.json`) weights are saved here, including `context_encoder_final.pt`, `target_encoder_final.pt`, and `predictor_final.pt` (exact filenames depend on objectives). The script may also create auxiliary folders such as `git_reproduce/` for reproducibility metadata.
+
+So `training_dir` is both the config location and the run’s log/checkpoint root; use a dedicated path per experiment so outputs do not overwrite each other.
+
+```bash
+python ./jepa_dna/run_jepa_pretrain.py /path/to/training_dir
+```
+
+To restrict GPUs:
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1,2,3 python ./jepa_dna/run_jepa_pretrain.py /path/to/training_dir
+```
+
+### Evaluation (benchmarks)
+
+Run GFMBench tasks through the JEPA-DNA benchmark driver. Example:
+
+```bash
+python ./jepa_dna/run_benchmark.py \
+  --csv_path ./logs/benchmark_report.csv \
+  --report_algo_name my_run \
+  --model DNABERT2 \
+  --checkpoint_path /path/to/optional_checkpoint.pt \
+  --epochs 3 \
+  --linear_prob \
+  --seed 0
+```
+
+Flags (see `parse_args` in [`jepa_dna/run_benchmark.py`](jepa_dna/run_benchmark.py)):
+
+| Flag | Role |
+|------|------|
+| `--csv_path` | CSV path for the benchmark report (loads if present, saves here) |
+| `--report_algo_name` | Label for this model in the report |
+| `--model` | One of: `DNABERT2`, `DNABERT`, `NTv3_8M`, `NTv3_100M`, `Caduceus`, `HyenaDNA` |
+| `--checkpoint_path` | Optional checkpoint; omit for default Hugging Face weights |
+| `--epochs` | Fine-tuning epochs for supervised tasks |
+| `--linear_prob` | Train only the head (linear probing) instead of full fine-tuning |
+| `--seed` | Random seed for reproducibility |
+| `--disable_safe_model_call` | Let model errors propagate (debugging) |
+
+## Repository layout
+
+```
+JEPA-DNA/
+├── jepa_dna/
+│   ├── run_jepa_pretrain.py    # JEPA pretraining entrypoint
+│   ├── run_benchmark.py        # Benchmark driver (GFMBench + JEPA models)
+│   ├── example_params.json     # Example training configuration
+│   ├── train/                  # Pretraining and fine-tuning
+│   ├── models/                 # Encoders and baselines
+│   └── jepa_data/              # Data utilities
+├── requirements.txt
+├── LICENSE
+├── SECURITY.md
+└── THIRD_PARTY_NOTICES.md
+```
+
+## NOTICE
+
+This project will download and install additional third-party open source software projects, including datasets licensed with non-commercial terms. Review the license terms of these open source projects before use.
+
+**Third-party components and attributions:** see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (Python dependencies, Hugging Face assets, reference genomes, and other data URLs). Example: LicenseRef-UCSC-Genome-Browser — https://genome.ucsc.edu/license/
+
+## License
+
+NVIDIA-authored code in this repository is licensed under the **Apache License, Version 2.0**. The full text is in [LICENSE](LICENSE).
+
+Each contributed `.py` file includes NVIDIA `SPDX-FileCopyrightText`, `SPDX-License-Identifier: Apache-2.0`, and the **short Apache-2.0 notice** (through “limitations under the License”), then **third-party URL** notices scoped to that file (or the line stating that the module does not embed third-party data download URLs). Python package attributions remain in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The full Apache-2.0 text is in [LICENSE](LICENSE).
+
+## Citation
+
+```bibtex
+@article{larey2026gfmbench,
+  title={GFMBench-API: A Standardized Interface for Benchmarking Genomic Foundation Models},
+  author={Ariel Larey, Elay Dahan, Amit Bleiweiss, Raizy Kellerman, Guy Leib, Omri Nayshool, Dan Ofer, Tal Zinger, Dan Dominissini,  Gideon Rechavi,  Nicole Bussola,  Simon Lee,  Shane O’Connell,  Dung Hoang,  Marissa Wirth,  Alexander W. Charney,  Yoli Shavit,  Nati Daniel},
+  journal={bioRxiv},
+  pages={2026--02},
+  year={2026},
+  publisher={Cold Spring Harbor Laboratory}
+}
+```
+
+For an open PDF version of the work, see [https://arxiv.org/pdf/2602.17162](https://arxiv.org/pdf/2602.17162).
+
+## Security
+
+For reporting security vulnerabilities, see [SECURITY.md](SECURITY.md).

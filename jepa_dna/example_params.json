@@ -1,0 +1,105 @@
+{
+    // Sanity check mode: reduces data and training for quick testing
+    "sanity_check": false,
+
+    "jepa_config": {
+        // Model initialization
+        "encoder_model_type": "DNABERT-2",   // "DNABERT-2" | "NTv3" | "NTv3_100M" | "HyenaDNA"
+        "hyena_model_name": null,            // HyenaDNA only: HuggingFace id (null = tiny 16k default)
+        "pretrained": true,                    // Load pretrained weights from HuggingFace
+
+        // JEPA objectives (at least one must be true)
+        "tokens_jepa": true,                   // Token-level prediction objective
+        "cls_jepa": true,                      // CLS-level prediction objective
+        "tokens_mlm": false,                   // MLM (DNABERT-2/NTv3) or NTP (HyenaDNA); same flag for all
+        "var_cov_loss": true,                  // Variance and covariance losses (prevents collapse)
+        "observe_var_loss": false,             // Monitor var losses without training (when var_cov_loss=false)
+
+        // Masking configuration (linear schedule from start to end over training)
+        "max_num_regions_start": 3,            // Max target regions at start of training
+        "max_num_regions_end": 3,              // Max target regions at end of training
+        "min_mask_ratio_start": 0.2,           // Min fraction to mask at start
+        "min_mask_ratio_end": 0.4,             // Min fraction to mask at end
+        "max_mask_ratio_start": 0.4,           // Max fraction to mask at start
+        "max_mask_ratio_end": 0.6,             // Max fraction to mask at end
+
+        // EMA (Exponential Moving Average) for target encoder
+        "ema_start": 0.996,                    // Initial EMA momentum
+        "ema_end": 1.0,                        // Final EMA momentum
+        "ema_update_every": 1,                 // Update target encoder every N steps
+
+        // Transformer predictor architecture
+        "predictor_embed_dim": 384,            // Internal predictor dimension (null = embed_dim // 2)
+        "predictor_depth": 6,                  // Number of transformer layers
+        "predictor_num_heads": 12,             // Number of attention heads
+
+        // Diversity loss settings
+        "diversity_loss_weight": 25.0,         // Weight for diversity loss
+        "diversity_loss_type": "hinge",        // Type: "hinge", "log", or "cosine"
+        "covariance_loss_weight": 0.04,        // Weight for covariance loss
+
+        // CLS predictor architecture
+        "cls_predictor_type": "attention",     // "attention" or "mlp" for CLS prediction
+
+        // JEPA loss type
+        "jepa_loss_type": "smooth_l1"          // Loss type: "smooth_l1" or "cosine"
+    },
+
+    "training_config": {
+        // Reproducibility
+        "seed": null,                          // Random seed (integer) for reproducibility (null = random each run)
+
+        // Basic training parameters
+        "max_length": 512,                     // Maximum sequence length
+        "batch_size": 32,                      // Batch size per GPU
+        "gradient_accumulation_steps": 4,      // Effective batch = batch_size * grad_accum * num_gpus
+        "num_epochs": 1,                       // Number of training epochs
+
+        // Optimizer
+        "optimizer": "AdamW",                  // Optimizer: "Adam", "AdamW", "SGD", "AdaBelief"
+        "start_weight_decay": 0.04,            // Starting weight decay (i-JEPA uses 0.04)
+        "final_weight_decay": 0.4,             // Final weight decay (same as start for constant)
+                                               // Cosine schedule: start_weight_decay -> final_weight_decay
+                                               // i-JEPA increases 0.04 -> 0.4 over training
+        "weight_decay_filter_layers_list": [],  // Layers excluded from WD (e.g. ["bias", "LayerNorm"])
+        "adam_beta1": 0.9,                     // Beta1 for Adam/AdamW/AdaBelief
+        "adam_beta2": 0.999,                   // Beta2 for Adam/AdamW/AdaBelief
+        "sgd_momentum": 0.9,                   // Momentum for SGD
+
+        // Phase 1: Freeze encoder (train predictor only)
+        "freeze_encoder_steps": 5000,          // Steps to freeze encoder (0 = skip phase 1)
+        "freeze_encoder_lr": 1e-4,             // Learning rate for predictor during frozen phase
+
+        // Phase 2: Full training with warmup + cosine decay
+        "warmup_steps": 1000,                  // Warmup period
+        "warmup_start_lr": 1e-5,               // Start low to avoid shock when unfreezing
+        "warmup_max_lr": 3e-4,                 // High LR to escape local minima
+        "final_lr": 1e-6                       // Final LR after cosine decay
+    },
+
+    "data_config": {
+        // Dataset selection
+        "dataset_name": "multi-species",       // "multi-species" | "open-genome2" | "reference_genome"
+                                               // reference_genome: chunks from {root}/pretrain/reference_genome/hg38.fa (Hyena-style ref)
+
+        // Data sources (only used when dataset_name="multi-species")
+        "include_human": true,                 // Include human genome
+        "include_multispecies": true,          // Include multi-species genomes
+        "human_chromosomes": null,             // Specific chromosomes (null = all)
+
+        // Sequence parameters
+        "chunk_size": 512,                     // Chunk size for sequences
+
+        // Limits for testing
+        "max_chunks_per_source": null,         // Limit chunks per source (null = all)
+        "test_mode": false                     // Quick testing mode
+    },
+
+    "output_config": {
+        // Checkpoint saving
+        "save_every_steps": 5000,              // Save checkpoint every N steps
+        "print_every": 100,                    // Print progress every N steps
+        "resume_from_checkpoint": null         // Path to resume from (null = start fresh)
+    }
+}
+
