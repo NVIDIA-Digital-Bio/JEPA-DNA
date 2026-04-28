@@ -1,6 +1,8 @@
 # JEPA-DNA
 
-JEPA-DNA implements a genomic foundation model that combines generative pretraining with a joint-embedding predictive objective, so the model learns both local nucleotide patterns and broader functional structure from DNA sequences. Benchmarking uses the **GFMBench-API** evaluation library (install separately; see [PYTHONPATH](#pythonpath-required-for-benchmarks) below).
+JEPA-DNA implements a genomic foundation model that combines generative pretraining with a joint-embedding predictive objective, so the model learns both local nucleotide patterns and broader functional structure from DNA sequences. Benchmarking uses the **GFMBench-API** evaluation library (install separately; see [GFMBench-API Evaluation](#gfmbench-api-evaluation) below).
+
+For reproducibility, the repository includes model-specific paper reproduction parameter files under `jepa_dna/reproduce_params_files`; see [Reproduce paper runs (model-specific `params.json`)](#reproduce-paper-runs-model-specific-paramsjson).
 
 ## Quick Start
 
@@ -28,8 +30,6 @@ JEPA-DNA implements a genomic foundation model that combines generative pretrain
    pip install -r requirements.txt
    ```
 
-   The pin set is aligned with [GFMBench-API](https://github.com/NVIDIA/GFMBench-api) `requirements.txt`, with one extra package: **`adabelief-pytorch`** (used by JEPA pretraining).
-
 3. (Optional, GPU users) Check CUDA availability:
 
    ```bash
@@ -51,7 +51,7 @@ JEPA-DNA implements a genomic foundation model that combines generative pretrain
    export HF_DATASETS_CACHE=/path/to/hf_datasets_cache
    ```
 
-### PYTHONPATH (required for benchmarks)
+### GFMBench-API Evaluation
 
 Benchmarks import both this repository and a local **GFMBench-API** checkout. Clone the evaluation library (not installed as a pip package from this README):
 
@@ -94,6 +94,49 @@ To restrict GPUs:
 CUDA_VISIBLE_DEVICES=0,1,2,3 python ./jepa_dna/run_jepa_pretrain.py /path/to/training_dir
 ```
 
+### Reproduce paper runs (model-specific `params.json`)
+
+Pre-configured parameter files for paper reproduction are provided in:
+
+- `jepa_dna/reproduce_params_files/params_dnabert2.json`
+- `jepa_dna/reproduce_params_files/params_ntv3.json`
+- `jepa_dna/reproduce_params_files/params_hyenadna.json`
+
+For each run, create a fresh experiment directory, copy the relevant file, rename it to `params.json`, then launch pretraining.
+
+Example (**DNABERT-2**):
+
+```bash
+EXP_DIR=/path/to/experiments/dnabert2_repro
+mkdir -p "$EXP_DIR"
+cp ./jepa_dna/reproduce_params_files/params_dnabert2.json "$EXP_DIR/params.json"
+python ./jepa_dna/run_jepa_pretrain.py "$EXP_DIR"
+```
+
+Example (**NTv3**):
+
+```bash
+EXP_DIR=/path/to/experiments/ntv3_repro
+mkdir -p "$EXP_DIR"
+cp ./jepa_dna/reproduce_params_files/params_ntv3.json "$EXP_DIR/params.json"
+python ./jepa_dna/run_jepa_pretrain.py "$EXP_DIR"
+```
+
+Example (**HyenaDNA**):
+
+```bash
+EXP_DIR=/path/to/experiments/hyenadna_repro
+mkdir -p "$EXP_DIR"
+cp ./jepa_dna/reproduce_params_files/params_hyenadna.json "$EXP_DIR/params.json"
+python ./jepa_dna/run_jepa_pretrain.py "$EXP_DIR"
+```
+
+Notes:
+
+- Keep one `params.json` per experiment directory to avoid accidental overwrites.
+- The run writes logs/checkpoints into the same `EXP_DIR`.
+- If needed, set `CUDA_VISIBLE_DEVICES` as shown above before the `python` command.
+
 ### Evaluation (benchmarks)
 
 Run GFMBench tasks through the JEPA-DNA benchmark driver. Example:
@@ -130,6 +173,7 @@ JEPA-DNA/
 │   ├── run_jepa_pretrain.py    # JEPA pretraining entrypoint
 │   ├── run_benchmark.py        # Benchmark driver (GFMBench + JEPA models)
 │   ├── example_params.json     # Example training configuration
+│   ├── reproduce_params_files/ # Model-specific params files for paper reproduction
 │   ├── train/                  # Pretraining and fine-tuning
 │   ├── models/                 # Encoders and baselines
 │   └── jepa_data/              # Data utilities

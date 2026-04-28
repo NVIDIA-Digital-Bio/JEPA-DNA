@@ -1,0 +1,63 @@
+{
+  "sanity_check": false,
+  "jepa_config": {
+    "encoder_model_type": "DNABERT-2",
+    "pretrained": true,
+    "tokens_jepa": false,
+    "cls_jepa": true,
+    "tokens_mlm": true,
+    "var_cov_loss": true,
+    "observe_var_loss": false,
+    "max_num_regions_start": 2,
+    "max_num_regions_end": 4,
+    "min_mask_ratio_start": 0.1,
+    "min_mask_ratio_end": 0.3,
+    "max_mask_ratio_start": 0.3,
+    "max_mask_ratio_end": 0.5,
+    "ema_start": 0.996,
+    "ema_end": 1,
+    "ema_update_every": 1,
+    "predictor_embed_dim": null,
+    "predictor_depth": 4,
+    "predictor_num_heads": 2,
+    "diversity_loss_weight": 25,
+    "diversity_loss_type": "hinge",
+    "covariance_loss_weight": 0.5,
+    "cls_predictor_type": "attention",
+    "jepa_loss_type": "cosine"
+  },
+  "training_config": {
+    "optimizer": "SGD",
+    "adam_beta1": 0.9,
+    "adam_beta2": 0.999,
+    "sgd_momentum": 0.9,
+    "max_length": 512,
+    "batch_size": 32,
+    "num_epochs": 5,
+    "gradient_accumulation_steps": 4,
+    "freeze_encoder_steps": 1000,
+    "freeze_encoder_lr": 0.00001,
+    "warmup_steps": 500,
+    "warmup_start_lr": 0.000003,
+    "warmup_max_lr": 0.000005,
+    "final_lr": 0.000001,
+    "start_weight_decay": 0.01,
+    "final_weight_decay": 0.01,
+    "weight_decay_filter_layers_list": [],
+    "seed": 0
+  },
+  "data_config": {
+    "dataset_name": "multi-species",
+    "include_human": true,
+    "include_multispecies": true,
+    "human_chromosomes": null,
+    "chunk_size": 3200,
+    "max_chunks_per_source": null,
+    "test_mode": false
+  },
+  "output_config": {
+    "save_every_steps": 2500,
+    "print_every": 100,
+    "resume_from_checkpoint": null
+  }
+}

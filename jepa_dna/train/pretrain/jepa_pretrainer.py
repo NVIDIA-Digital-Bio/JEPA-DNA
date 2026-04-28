@@ -128,7 +128,7 @@ class JEPAPretrainer:
         # =====================================================================
         # Checkpoint evaluation (optional)
         # =====================================================================
-        eval_data_dir: Optional[str] = None,    # If set, run 3 gfmbench_api eval tasks after each checkpoint (root data dir)
+        eval_data_dir: Optional[str] = None,    # If set, run GFMBench GUE splice-site validation after each checkpoint (root data dir)
         eval_max_num_samples: Optional[int] = None,  # Limit samples per eval task (for quick testing)
         eval_disable_safe_model_call: bool = False,  # Passed to gfmbench task_config (same as run_benchmark.py)
         # =====================================================================
@@ -194,7 +194,7 @@ class JEPAPretrainer:
             covariance_loss_weight: Weight for covariance loss (default: 0.04)
             
             # Checkpoint evaluation
-            eval_data_dir: If set, run three gfmbench_api tasks (GUE promoter, GUE splice, BendVEP expression) after each checkpoint save
+            eval_data_dir: If set, run GFMBench GUE splice-site validation after each checkpoint save
             eval_max_num_samples: Limit samples per eval task (for quick testing)
             eval_disable_safe_model_call: If True, task eval calls the model without try/except wrapper
         
@@ -1391,8 +1391,8 @@ class JEPAPretrainer:
         """
         Run evaluation tasks on a saved checkpoint.
         
-        Uses gfmbench_api tasks (same API as run_benchmark.py) for three
-        lightweight checks: GUE promoter, GUE splice, BendVEP expression.
+        Uses GFMBench GUE splice-site task and reports validation metrics
+        (``eval_validation_set``, i.e. dev split).
         
         This method ensures deterministic evaluation by re-seeding before each
         task, ensuring reproducible results for model/projection initialization
@@ -1404,8 +1404,6 @@ class JEPAPretrainer:
             logger: Logger instance for recording final results
         """
         # Lazy imports to avoid circular dependencies and heavy benchmark deps at module import time
-        from gfmbench_api.tasks.concrete.bend_vep_expression_task import BendVEPExpression
-        from gfmbench_api.tasks.concrete.gue_promoter_all_task import GuePromoterAllTask
         from gfmbench_api.tasks.concrete.gue_splice_site_task import GueSpliceSiteTask
 
         from ..finetune import GLMFinetuner
@@ -1429,11 +1427,9 @@ class JEPAPretrainer:
             "batch_size": 32,
         }
 
-        # Lightweight checkpoint eval (same 3 tasks as before; implementations from gfmbench_api)
+        # Checkpoint eval: single validation task (GFMBench GUE splice site)
         tasks = [
-            GuePromoterAllTask(root_data_dir_path=root, task_config=task_config),
             GueSpliceSiteTask(root_data_dir_path=root, task_config=task_config),
-            BendVEPExpression(root_data_dir_path=root, task_config=task_config),
         ]
         
         all_scores = {}
@@ -1512,9 +1508,9 @@ class JEPAPretrainer:
                     # Zero-shot evaluation
                     test_model = eval_model
                 
-                # Evaluate
+                # Evaluate on validation split (dev.csv), not test split
                 test_model.eval()
-                scores = task.eval_test_set(test_model)
+                scores = task.eval_validation_set(test_model)
                 
                 all_scores[task_name] = scores
                 logger.info(f"[Eval @ step {step}] {task_name}: {scores}")
