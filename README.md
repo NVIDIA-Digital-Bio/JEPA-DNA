@@ -1,6 +1,6 @@
 # JEPA-DNA
 
-JEPA-DNA implements a genomic foundation model that combines generative pretraining with a joint-embedding predictive objective, so the model learns both local nucleotide patterns and broader functional structure from DNA sequences. Benchmarking uses the **GFMBench-API** evaluation library (install separately; see [GFMBench-API Evaluation](#gfmbench-api-evaluation) below).
+JEPA-DNA implements a genomic foundation model that combines generative pretraining with a joint-embedding predictive objective, so the model learns both local nucleotide patterns and broader functional structure from DNA sequences. Benchmarking uses the **GFMBench-API** evaluation library (install separately; see [GFMBench-API clone and PYTHONPATH](#gfmbench-api-clone-and-pythonpath) below).
 
 For reproducibility, the repository includes model-specific paper reproduction parameter files under `jepa_dna/reproduce_params_files`; see [Reproduce paper runs (model-specific `params.json`)](#reproduce-paper-runs-model-specific-paramsjson).
 
@@ -14,7 +14,7 @@ For reproducibility, the repository includes model-specific paper reproduction p
 
    ```bash
    python -m venv jepa_dna_env
-   source jepa_dna_env/bin/activate  # On Windows: jepa_dna_env\Scripts\activate
+   source jepa_dna_env/bin/activate
    ```
 
    **Option B: Using conda**
@@ -51,7 +51,7 @@ For reproducibility, the repository includes model-specific paper reproduction p
    export HF_DATASETS_CACHE=/path/to/hf_datasets_cache
    ```
 
-### GFMBench-API Evaluation
+### GFMBench-API clone and PYTHONPATH
 
 Benchmarks import both this repository and a local **GFMBench-API** checkout. Clone the evaluation library (not installed as a pip package from this README):
 
@@ -87,6 +87,14 @@ So `training_dir` is both the config location and the run’s log/checkpoint roo
 ```bash
 python ./jepa_dna/run_jepa_pretrain.py /path/to/training_dir
 ```
+
+**Required path update (Pretraining stage):**
+
+- Open `jepa_dna/run_jepa_pretrain.py`.
+- Locate `root_data_dir = "/data/sense/common/data/"`.
+- Replace it with the absolute path to your dataset root.
+
+This root is used for the pretraining datasets (for example, `pretrain/` under that directory) and checkpoint-time evaluation tasks invoked during training.
 
 To restrict GPUs:
 
@@ -137,7 +145,7 @@ Notes:
 - The run writes logs/checkpoints into the same `EXP_DIR`.
 - If needed, set `CUDA_VISIBLE_DEVICES` as shown above before the `python` command.
 
-### Evaluation (benchmarks)
+### GFMBench-API evaluation
 
 Run GFMBench tasks through the JEPA-DNA benchmark driver. Example:
 
@@ -151,6 +159,14 @@ python ./jepa_dna/run_benchmark.py \
   --linear_prob \
   --seed 0
 ```
+
+**Required path update (Benchmark stage):**
+
+- Open `jepa_dna/run_benchmark.py`.
+- Locate `root_data_dir_path = "/data/sense/common/data"`.
+- Replace it with the absolute path to your GFMBench data root.
+
+Benchmark tasks read datasets relative to this root, so using the wrong path will cause task loading failures.
 
 Flags (see `parse_args` in [`jepa_dna/run_benchmark.py`](jepa_dna/run_benchmark.py)):
 
@@ -198,13 +214,11 @@ Each contributed `.py` file includes NVIDIA `SPDX-FileCopyrightText`, `SPDX-Lice
 ## Citation
 
 ```bibtex
-@article{larey2026gfmbench,
-  title={GFMBench-API: A Standardized Interface for Benchmarking Genomic Foundation Models},
+@article{larey2026jepa,
+  title={Jepa-dna: Grounding genomic foundation models through joint-embedding predictive architectures},
   author={Ariel Larey, Elay Dahan, Amit Bleiweiss, Raizy Kellerman, Guy Leib, Omri Nayshool, Dan Ofer, Tal Zinger, Dan Dominissini,  Gideon Rechavi,  Nicole Bussola,  Simon Lee,  Shane O’Connell,  Dung Hoang,  Marissa Wirth,  Alexander W. Charney,  Yoli Shavit,  Nati Daniel},
-  journal={bioRxiv},
-  pages={2026--02},
-  year={2026},
-  publisher={Cold Spring Harbor Laboratory}
+  journal={arXiv preprint arXiv:2602.17162},
+  year={2026}
 }
 ```
 
