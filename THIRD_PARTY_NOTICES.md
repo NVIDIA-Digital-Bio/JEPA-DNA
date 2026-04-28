@@ -82,21 +82,21 @@ The following remote models and datasets may be used by JEPA-DNA workflows (name
 
 | Resource | URL | License / notes | License URL / card |
 |----------|-----|-----------------|--------------------|
-| DNABERT k-mer (default HF id) | https://huggingface.co/armheb/DNA_bert_6 | Not clearly declared on the card; confirm before use. | https://huggingface.co/armheb/DNA_bert_6 |
-| DNABERT-2-117M | https://huggingface.co/zhihan1996/DNABERT-2-117M | Apache 2.0 (per Hub / model LICENSE). | https://huggingface.co/zhihan1996/DNABERT-2-117M/license |
-| Caduceus-PS (default) | https://huggingface.co/kuleshov-group/caduceus-ps_seqlen-131k_d_model-256_n_layer-16 | Apache 2.0 (Caduceus project / model card). | https://huggingface.co/kuleshov-group/caduceus-ps_seqlen-131k_d_model-256_n_layer-16 |
-| Caduceus-PH | https://huggingface.co/kuleshov-group/caduceus-ph_seqlen-131k_d_model-256_n_layer-16 | Same as Caduceus-PS row. | https://huggingface.co/kuleshov-group/caduceus-ph_seqlen-131k_d_model-256_n_layer-16 |
-| NTv3 8M (pretrained) | https://huggingface.co/InstaDeepAI/NTv3_8M_pre | Custom “other” on Hub: non-commercial and other limits in the model card; gated. | https://huggingface.co/InstaDeepAI/NTv3_8M_pre |
-| NTv3 100M (pretrained) | https://huggingface.co/InstaDeepAI/NTv3_100M_pre | Same family as 8M; read the live card. | https://huggingface.co/InstaDeepAI/NTv3_100M_pre |
-| HyenaDNA tiny 16k | https://huggingface.co/LongSafari/hyenadna-tiny-16k-seqlen-d128-hf | Upstream HyenaDNA code Apache 2.0; confirm Hub card for weights. | https://huggingface.co/LongSafari/hyenadna-tiny-16k-seqlen-d128-hf |
-| Nucleotide Transformer downstream tasks (default dataset) | https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks | CC BY-NC-SA 4.0 via InstaDeep Nucleotide Transformer LICENSE.md (non-commercial). | https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks |
-| OpenGenome2 | https://huggingface.co/datasets/arcinstitute/opengenome2 | Apache 2.0 on dataset page; still cite underlying databases. | https://huggingface.co/datasets/arcinstitute/opengenome2 |
-| Human hg38 per-chromosome FASTA | https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes | UCSC download policy + per-assembly README; cite UCSC. | https://genome.ucsc.edu/license/ |
-| Mouse mm39 genome FASTA | https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz | Same UCSC terms as hg38 row. | https://genome.ucsc.edu/license/ |
-| Zebrafish danRer11 | https://hgdownload.soe.ucsc.edu/goldenPath/danRer11/bigZips/danRer11.fa.gz | Same. | https://genome.ucsc.edu/license/ |
-| D. melanogaster dm6 | https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.fa.gz | Same. | https://genome.ucsc.edu/license/ |
-| C. elegans ce11 | https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.fa.gz | Same. | https://genome.ucsc.edu/license/ |
-| A. thaliana TAIR10 (Ensembl Plants) | https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-57/fasta/arabidopsis_thaliana/dna/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz | Ensembl legal / data use terms (attribution; see Ensembl legal page). | https://www.ensembl.org/info/about/legal/index.html |
+| DNABERT k-mer (default HF id) | https://huggingface.co/armheb/DNA_bert_6 | Apache 2.0 | https://github.com/jerryji1993/DNABERT/blob/master/LICENSE |
+| DNABERT-2-117M | https://huggingface.co/zhihan1996/DNABERT-2-117M | Apache 2.0 | https://huggingface.co/zhihan1996/DNABERT-2-117M/blob/main/LICENSE |
+| Caduceus-PS (default) | https://huggingface.co/kuleshov-group/caduceus-ps_seqlen-131k_d_model-256_n_layer-16 | Apache 2.0 | https://huggingface.co/datasets/choosealicense/licenses/blob/main/markdown/apache-2.0.md |
+| Caduceus-PH | https://huggingface.co/kuleshov-group/caduceus-ph_seqlen-131k_d_model-256_n_layer-16 | Apache 2.0 | https://huggingface.co/datasets/choosealicense/licenses/blob/main/markdown/apache-2.0.md |
+| NTv3 8M (pretrained) | https://huggingface.co/InstaDeepAI/NTv3_8M_pre | Custom “other” on Hub: non-commercial and other limits in the model card. | https://huggingface.co/InstaDeepAI/NTv3_8M_pre |
+| NTv3 100M (pretrained) | https://huggingface.co/InstaDeepAI/NTv3_100M_pre | Custom “other” on Hub: non-commercial and other limits in the model card. | https://huggingface.co/InstaDeepAI/NTv3_100M_pre |
+| HyenaDNA tiny 16k | https://huggingface.co/LongSafari/hyenadna-tiny-16k-seqlen-d128-hf | BSD-3-Clause | https://huggingface.co/datasets/choosealicense/licenses/blob/main/markdown/bsd-3-clause.md |
+| Nucleotide Transformer downstream tasks (default dataset) | https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks | CC BY-NC-SA 4.0 | https://github.com/instadeepai/nucleotide-transformer/blob/main/LICENSE.md |
+| OpenGenome2 | https://huggingface.co/datasets/arcinstitute/opengenome2 | Apache 2.0 | https://huggingface.co/datasets/choosealicense/licenses/blob/main/markdown/apache-2.0.md |
+| Human hg38 per-chromosome FASTA | https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes | UCSC download policy | https://genome.ucsc.edu/license/ |
+| Mouse mm39 genome FASTA | https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz | UCSC download policy | https://genome.ucsc.edu/license/ |
+| Zebrafish danRer11 | https://hgdownload.soe.ucsc.edu/goldenPath/danRer11/bigZips/danRer11.fa.gz | UCSC download policy | https://genome.ucsc.edu/license/ |
+| D. melanogaster dm6 | https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.fa.gz | UCSC download policy | https://genome.ucsc.edu/license/ |
+| C. elegans ce11 | https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.fa.gz | UCSC download policy | https://genome.ucsc.edu/license/ |
+| A. thaliana TAIR10 (Ensembl Plants) | https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-57/fasta/arabidopsis_thaliana/dna/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz | data use terms | https://www.ebi.ac.uk/about/terms-of-use |
 
 ---
 
