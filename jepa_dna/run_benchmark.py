@@ -183,7 +183,7 @@ def main():
     # =========================================================================
     # Sanity check mode: use minimal data for quick testing
     # =========================================================================
-    sanity_check_mode = True  # Set to True for quick testing with 100 samples
+    sanity_check_mode = False  # Set to True for quick testing with 100 samples
     
     # =========================================================================
     # Set seed for deterministic evaluation
