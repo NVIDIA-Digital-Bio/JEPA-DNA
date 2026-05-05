@@ -238,8 +238,6 @@ def main():
 
     # Define all tasks to run
     tasks = [
-        VepevalClinvarTask(root_data_dir_path=root_data_dir_path, task_config=task_config),
-        IndelClinvarTask(root_data_dir_path=root_data_dir_path, task_config=task_config),
         LoleveCausalEqtlTask(root_data_dir_path=root_data_dir_path, task_config=task_config),
         BRCA1Task(root_data_dir_path=root_data_dir_path, task_config=task_config),
         GueTranscriptionFactorTask(root_data_dir_path=root_data_dir_path, task_config=task_config),
@@ -249,7 +247,6 @@ def main():
         BendVEPDisease(root_data_dir_path=root_data_dir_path, task_config=task_config),
         SonglabClinvarTask(root_data_dir_path=root_data_dir_path, task_config=task_config),
         VariantBenchmarksCodingTask(root_data_dir_path=root_data_dir_path, task_config=task_config),
-        VariantBenchmarksNonCodingTask(root_data_dir_path=root_data_dir_path, task_config=task_config),
         VariantBenchmarksExpressionTask(root_data_dir_path=root_data_dir_path, task_config=task_config),
         VariantBenchmarksCommonVsRareTask(root_data_dir_path=root_data_dir_path, task_config=task_config),
         VariantBenchmarksMEQTLTask(root_data_dir_path=root_data_dir_path, task_config=task_config),
