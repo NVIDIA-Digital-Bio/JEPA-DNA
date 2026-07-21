@@ -310,6 +310,12 @@ def parse_args():
         type=str,
         help="Path to training directory containing params.json. Checkpoints will also be saved here."
     )
+    parser.add_argument(
+        "--root_data_dir",
+        type=str,
+        required=True,
+        help="Root directory containing pretraining genome data and checkpoint-time evaluation datasets"
+    )
     
     return parser.parse_args()
 
@@ -414,7 +420,7 @@ def main():
         print(f"Available GPUs: {torch.cuda.device_count()}")
     
     # Root data directory (for both pretraining genome data and evaluation tasks)
-    root_data_dir = "/data/sense/common/data/"
+    root_data_dir = args.root_data_dir
     
     # =========================================================================
     # Load Model

@@ -80,8 +80,14 @@ def parse_args():
     parser.add_argument(
         "--csv_path",
         type=str,
-        default="/efs/alarey/projects/sense/resutls/jepa/benchmark_DNABERT2_160225.csv",
+        required=True,
         help="CSV path for the benchmark report (loads existing if present, saves here)"
+    )
+    parser.add_argument(
+        "--root_data_dir",
+        type=str,
+        required=True,
+        help="Root directory containing the GFMBench benchmark datasets"
     )
     parser.add_argument(
         "--report_algo_name",
@@ -193,7 +199,7 @@ def main():
     logging.info(f"Random seed set to: {seed} (deterministic evaluation)")
     
     # Path to the root data directory
-    root_data_dir_path = "/data/sense/common/data"
+    root_data_dir_path = args.root_data_dir
     
     # CSV path for the benchmark report (loads existing if present, saves here)
     csv_path = args.csv_path

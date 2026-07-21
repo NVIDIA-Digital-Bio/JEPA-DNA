@@ -2,7 +2,7 @@
 
 JEPA-DNA implements a genomic foundation model that combines generative pretraining with a joint-embedding predictive objective, so the model learns both local nucleotide patterns and broader functional structure from DNA sequences. Benchmarking uses the **GFMBench-API** evaluation library (install separately; see [GFMBench-API clone and PYTHONPATH](#gfmbench-api-clone-and-pythonpath) below).
 
-For reproducibility, the repository includes model-specific paper reproduction parameter files under `jepa_dna/reproduce_params_files`; see [Reproduce paper runs (model-specific `params.json`)](#reproduce-paper-runs-model-specific-paramsjson).
+To reproduce the paper results, download the released JEPA-DNA checkpoints from the Hugging Face [NVIDIA JEPA-DNA collection](https://huggingface.co/collections/nvidia/jepa-dna) into `paper_examples/paper_checkpoints/` (see [Download the checkpoints](#download-the-checkpoints)), then run the benchmark with `--checkpoint_path`. Model-specific paper reproduction parameter files for pretraining live under `paper_examples/reproduce_params_files`; see [Reproduce paper runs (model-specific `params.json`)](#reproduce-paper-runs-model-specific-paramsjson).
 
 ## Quick Start
 
@@ -74,9 +74,114 @@ Then verify imports:
 python -c "import jepa_dna; import gfmbench_api"
 ```
 
+### Download the checkpoints
+
+The released JEPA-DNA checkpoints are hosted in the Hugging Face [NVIDIA JEPA-DNA collection](https://huggingface.co/collections/nvidia/jepa-dna). Download them into the (empty) `paper_examples/paper_checkpoints/` directory using the `hf` CLI, which is installed by `requirements.txt` (`huggingface_hub`). Do **not** run `pip install -U huggingface_hub` — upgrading past `1.0` breaks the pinned `transformers`; if needed, install the pinned CLI extra with `pip install "huggingface_hub[cli]==0.36.2"`.
+
+From the repository root:
+
+```bash
+# DNABERT-2
+hf download nvidia/NV-JEPA-DNA-DNABERT2 \
+  --local-dir paper_examples/paper_checkpoints/NV-JEPA-DNA-DNABERT2
+
+# NTv3
+hf download nvidia/NV-JEPA-DNA-NTv3 \
+  --local-dir paper_examples/paper_checkpoints/NV-JEPA-DNA-NTv3
+
+# HyenaDNA
+hf download nvidia/NV-JEPA-DNA-HyenaDNA \
+  --local-dir paper_examples/paper_checkpoints/NV-JEPA-DNA-HyenaDNA
+```
+
+This yields the following checkpoint files (passed later via `--checkpoint_path`):
+
+| Model | Checkpoint path |
+|-------|-----------------|
+| DNABERT-2 | `paper_examples/paper_checkpoints/NV-JEPA-DNA-DNABERT2/jepa_dna_dnabert2_target.pt` |
+| NTv3 | `paper_examples/paper_checkpoints/NV-JEPA-DNA-NTv3/jepa_dna_ntv3_target.pt` |
+| HyenaDNA | `paper_examples/paper_checkpoints/NV-JEPA-DNA-HyenaDNA/jepa_dna_hyenadna_target.pt` |
+
+See [`paper_examples/paper_checkpoints/README.md`](paper_examples/paper_checkpoints/README.md) for the expected layout.
+
+### GFMBench-API evaluation
+
+Run GFMBench tasks through the JEPA-DNA benchmark driver ([`jepa_dna/run_benchmark.py`](jepa_dna/run_benchmark.py)). The `--root_data_dir` argument points at the directory containing the GFMBench benchmark datasets; benchmark tasks read datasets relative to this root.
+
+**Baseline (default Hugging Face weights, no JEPA-DNA checkpoint).** Omit `--checkpoint_path` to evaluate the encoder's original pretrained weights:
+
+```bash
+python ./jepa_dna/run_benchmark.py \
+  --root_data_dir /path/to/gfmbench_data \
+  --csv_path ./logs/benchmark_dnabert2_baseline.csv \
+  --report_algo_name dnabert2_baseline \
+  --model DNABERT2 \
+  --epochs 3 \
+  --linear_prob \
+  --seed 0
+```
+
+**With a JEPA-DNA checkpoint.** Pass the downloaded checkpoint via `--checkpoint_path` (relative paths are shown, run from the repository root).
+
+DNABERT-2:
+
+```bash
+python ./jepa_dna/run_benchmark.py \
+  --root_data_dir /path/to/gfmbench_data \
+  --csv_path ./logs/benchmark_dnabert2_jepa.csv \
+  --report_algo_name dnabert2_jepa \
+  --model DNABERT2 \
+  --checkpoint_path ./paper_examples/paper_checkpoints/NV-JEPA-DNA-DNABERT2/jepa_dna_dnabert2_target.pt \
+  --epochs 3 \
+  --linear_prob \
+  --seed 0
+```
+
+NTv3:
+
+```bash
+python ./jepa_dna/run_benchmark.py \
+  --root_data_dir /path/to/gfmbench_data \
+  --csv_path ./logs/benchmark_ntv3_jepa.csv \
+  --report_algo_name ntv3_jepa \
+  --model NTv3_100M \
+  --checkpoint_path ./paper_examples/paper_checkpoints/NV-JEPA-DNA-NTv3/jepa_dna_ntv3_target.pt \
+  --epochs 3 \
+  --linear_prob \
+  --seed 0
+```
+
+HyenaDNA:
+
+```bash
+python ./jepa_dna/run_benchmark.py \
+  --root_data_dir /path/to/gfmbench_data \
+  --csv_path ./logs/benchmark_hyenadna_jepa.csv \
+  --report_algo_name hyenadna_jepa \
+  --model HyenaDNA \
+  --checkpoint_path ./paper_examples/paper_checkpoints/NV-JEPA-DNA-HyenaDNA/jepa_dna_hyenadna_target.pt \
+  --epochs 3 \
+  --linear_prob \
+  --seed 0
+```
+
+Flags (see `parse_args` in [`jepa_dna/run_benchmark.py`](jepa_dna/run_benchmark.py)):
+
+| Flag | Role |
+|------|------|
+| `--root_data_dir` | Root directory containing the GFMBench benchmark datasets (required) |
+| `--csv_path` | CSV path for the benchmark report; loads if present, saves here (required) |
+| `--report_algo_name` | Label for this model in the report |
+| `--model` | One of: `DNABERT2`, `DNABERT`, `NTv3_8M`, `NTv3_100M`, `Caduceus`, `HyenaDNA` |
+| `--checkpoint_path` | Optional checkpoint; omit for default Hugging Face weights |
+| `--epochs` | Fine-tuning epochs for supervised tasks |
+| `--linear_prob` | Train only the head (linear probing) instead of full fine-tuning |
+| `--seed` | Random seed for reproducibility |
+| `--disable_safe_model_call` | Let model errors propagate (debugging) |
+
 ### Pretraining
 
-The first (and only) argument is **`training_dir`**, a directory you choose for a given run. It plays three roles:
+The first positional argument is **`training_dir`**, a directory you choose for a given run. It plays three roles:
 
 1. **Input:** Before starting, the directory must already contain **`params.json`** with the training configuration (use [`jepa_dna/example_params.json`](jepa_dna/example_params.json) as a template).
 2. **Output — logs:** While training, the pretrainer writes a timestamped log file in this directory, e.g. `training_log_<timestamp>.txt`.
@@ -84,31 +189,25 @@ The first (and only) argument is **`training_dir`**, a directory you choose for 
 
 So `training_dir` is both the config location and the run’s log/checkpoint root; use a dedicated path per experiment so outputs do not overwrite each other.
 
+Pass the dataset root via `--root_data_dir`. This root is used for the pretraining datasets (for example, `pretrain/` under that directory) and checkpoint-time evaluation tasks invoked during training.
+
 ```bash
-python ./jepa_dna/run_jepa_pretrain.py /path/to/training_dir
+python ./jepa_dna/run_jepa_pretrain.py /path/to/training_dir --root_data_dir /path/to/pretrain_data
 ```
-
-**Required path update (Pretraining stage):**
-
-- Open `jepa_dna/run_jepa_pretrain.py`.
-- Locate `root_data_dir = "/data/sense/common/data/"`.
-- Replace it with the absolute path to your dataset root.
-
-This root is used for the pretraining datasets (for example, `pretrain/` under that directory) and checkpoint-time evaluation tasks invoked during training.
 
 To restrict GPUs:
 
 ```bash
-CUDA_VISIBLE_DEVICES=0,1,2,3 python ./jepa_dna/run_jepa_pretrain.py /path/to/training_dir
+CUDA_VISIBLE_DEVICES=0,1,2,3 python ./jepa_dna/run_jepa_pretrain.py /path/to/training_dir --root_data_dir /path/to/pretrain_data
 ```
 
 ### Reproduce paper runs (model-specific `params.json`)
 
 Pre-configured parameter files for paper reproduction are provided in:
 
-- `jepa_dna/reproduce_params_files/params_dnabert2.json`
-- `jepa_dna/reproduce_params_files/params_ntv3.json`
-- `jepa_dna/reproduce_params_files/params_hyenadna.json`
+- `paper_examples/reproduce_params_files/params_dnabert2.json`
+- `paper_examples/reproduce_params_files/params_ntv3.json`
+- `paper_examples/reproduce_params_files/params_hyenadna.json`
 
 For each run, create a fresh experiment directory, copy the relevant file, rename it to `params.json`, then launch pretraining.
 
@@ -117,8 +216,8 @@ Example (**DNABERT-2**):
 ```bash
 EXP_DIR=/path/to/experiments/dnabert2_repro
 mkdir -p "$EXP_DIR"
-cp ./jepa_dna/reproduce_params_files/params_dnabert2.json "$EXP_DIR/params.json"
-python ./jepa_dna/run_jepa_pretrain.py "$EXP_DIR"
+cp ./paper_examples/reproduce_params_files/params_dnabert2.json "$EXP_DIR/params.json"
+python ./jepa_dna/run_jepa_pretrain.py "$EXP_DIR" --root_data_dir /path/to/pretrain_data
 ```
 
 Example (**NTv3**):
@@ -126,8 +225,8 @@ Example (**NTv3**):
 ```bash
 EXP_DIR=/path/to/experiments/ntv3_repro
 mkdir -p "$EXP_DIR"
-cp ./jepa_dna/reproduce_params_files/params_ntv3.json "$EXP_DIR/params.json"
-python ./jepa_dna/run_jepa_pretrain.py "$EXP_DIR"
+cp ./paper_examples/reproduce_params_files/params_ntv3.json "$EXP_DIR/params.json"
+python ./jepa_dna/run_jepa_pretrain.py "$EXP_DIR" --root_data_dir /path/to/pretrain_data
 ```
 
 Example (**HyenaDNA**):
@@ -135,8 +234,8 @@ Example (**HyenaDNA**):
 ```bash
 EXP_DIR=/path/to/experiments/hyenadna_repro
 mkdir -p "$EXP_DIR"
-cp ./jepa_dna/reproduce_params_files/params_hyenadna.json "$EXP_DIR/params.json"
-python ./jepa_dna/run_jepa_pretrain.py "$EXP_DIR"
+cp ./paper_examples/reproduce_params_files/params_hyenadna.json "$EXP_DIR/params.json"
+python ./jepa_dna/run_jepa_pretrain.py "$EXP_DIR" --root_data_dir /path/to/pretrain_data
 ```
 
 Notes:
@@ -144,42 +243,6 @@ Notes:
 - Keep one `params.json` per experiment directory to avoid accidental overwrites.
 - The run writes logs/checkpoints into the same `EXP_DIR`.
 - If needed, set `CUDA_VISIBLE_DEVICES` as shown above before the `python` command.
-
-### GFMBench-API evaluation
-
-Run GFMBench tasks through the JEPA-DNA benchmark driver. Example:
-
-```bash
-python ./jepa_dna/run_benchmark.py \
-  --csv_path ./logs/benchmark_report.csv \
-  --report_algo_name my_run \
-  --model DNABERT2 \
-  --checkpoint_path /path/to/optional_checkpoint.pt \
-  --epochs 3 \
-  --linear_prob \
-  --seed 0
-```
-
-**Required path update (Benchmark stage):**
-
-- Open `jepa_dna/run_benchmark.py`.
-- Locate `root_data_dir_path = "/data/sense/common/data"`.
-- Replace it with the absolute path to your GFMBench data root.
-
-Benchmark tasks read datasets relative to this root, so using the wrong path will cause task loading failures.
-
-Flags (see `parse_args` in [`jepa_dna/run_benchmark.py`](jepa_dna/run_benchmark.py)):
-
-| Flag | Role |
-|------|------|
-| `--csv_path` | CSV path for the benchmark report (loads if present, saves here) |
-| `--report_algo_name` | Label for this model in the report |
-| `--model` | One of: `DNABERT2`, `DNABERT`, `NTv3_8M`, `NTv3_100M`, `Caduceus`, `HyenaDNA` |
-| `--checkpoint_path` | Optional checkpoint; omit for default Hugging Face weights |
-| `--epochs` | Fine-tuning epochs for supervised tasks |
-| `--linear_prob` | Train only the head (linear probing) instead of full fine-tuning |
-| `--seed` | Random seed for reproducibility |
-| `--disable_safe_model_call` | Let model errors propagate (debugging) |
 
 ## Repository layout
 
@@ -189,10 +252,12 @@ JEPA-DNA/
 │   ├── run_jepa_pretrain.py    # JEPA pretraining entrypoint
 │   ├── run_benchmark.py        # Benchmark driver (GFMBench + JEPA models)
 │   ├── example_params.json     # Example training configuration
-│   ├── reproduce_params_files/ # Model-specific params files for paper reproduction
 │   ├── train/                  # Pretraining and fine-tuning
 │   ├── models/                 # Encoders and baselines
 │   └── jepa_data/              # Data utilities
+├── paper_examples/
+│   ├── reproduce_params_files/ # Model-specific params files for paper reproduction
+│   └── paper_checkpoints/      # Download HF checkpoints here (see its README)
 ├── requirements.txt
 ├── LICENSE
 ├── SECURITY.md
